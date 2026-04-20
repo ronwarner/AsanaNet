@@ -1,6 +1,7 @@
-﻿using AsanaNet.Objects;
-using System;
+﻿using System;
 using System.Threading.Tasks;
+using AsanaNet.Objects;
+
 /*
 * THIS FILE IS GENERATED! DO NOT EDIT!
 * REFER TO AsanaFunctionDefinitions.xml
@@ -41,13 +42,13 @@ namespace AsanaNet
 			RemoveTagFromTask,
 			CreateWorkspaceProject,
 			CreateWorkspaceTag,
+			DuplicateProject,
 			UpdateTask,
 			UpdateTag,
 			UpdateProject,
 			UpdateWorkspace,
 			DeleteTask,
 			DeleteProject,
-			DuplicateProject
 		}
 
 		// Function definitions specifically for the GET functions.
@@ -227,11 +228,23 @@ namespace AsanaNet
 				return request.Go((o, h) => PackAndSendResponse<AsanaProject>(o, callback), ErrorCallback);
 			}
 
+            public Task<AsanaProject> GetProjectByIdAsync(Int64 int64)
+            {
+                var request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetProjectById), int64);
+                return request.GoAsync<AsanaProject>();
+            }
+
 			public Task GetJobById(Int64 int64, AsanaResponseEventHandler callback)
 			{
 				var request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetJobById), int64);
 				return request.Go((o, h) => PackAndSendResponse<AsanaJob>(o, callback), ErrorCallback);
 			}
+
+            public Task<AsanaJob> GetJobByIdAsync(Int64 int64)
+            {
+                var request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetJobById), int64);
+                return request.GoAsync<AsanaJob>();
+            }
 
 			public Task GetTeamById(Int64 int64, AsanaResponseEventHandler callback)
 			{
@@ -239,17 +252,10 @@ namespace AsanaNet
 				return request.Go((o, h) => PackAndSendResponse<AsanaTeam>(o, callback), ErrorCallback);
 			}
 
-			public Task DuplicateProjectById(Int64 int64, AsanaDuplicateProjectSettings settings, AsanaResponseEventHandler callback)
-			{
-				var data = Parsing.Serialize(settings, true, false);
-				var request = GetBaseRequestWithParams(AsanaFunction.GetFunction(Function.DuplicateProject), data, int64);
-				return request.Go((o, h) => PackAndSendResponse<AsanaDuplicateProjectJob>(o, callback), ErrorCallback);
-			}
-
-            public Task<AsanaProject> GetProjectByIdAsync(Int64 int64)
+            public Task<AsanaTeam> GetTeamByIdAsync(Int64 int64)
             {
-                var request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetProjectById), int64);
-                return request.GoAsync<AsanaProject>();
+                var request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetTeamById), int64);
+                return request.GoAsync<AsanaTeam>();
             }
 
 			public Task GetTasksInAProject(AsanaProject asanaProject, AsanaCollectionResponseEventHandler callback)
@@ -400,6 +406,20 @@ namespace AsanaNet
 				{
 					request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetProjectById), arg1);
 					return request.Go((o, h) => PackAndSendResponse<AsanaProject>(o, callback), ErrorCallback);
+				}
+
+								
+				if(typeof(AsanaT) == typeof(AsanaJob))
+				{
+					request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetJobById), arg1);
+					return request.Go((o, h) => PackAndSendResponse<AsanaJob>(o, callback), ErrorCallback);
+				}
+
+								
+				if(typeof(AsanaT) == typeof(AsanaTeam))
+				{
+					request = GetBaseRequest(AsanaFunction.GetFunction(Function.GetTeamById), arg1);
+					return request.Go((o, h) => PackAndSendResponse<AsanaTeam>(o, callback), ErrorCallback);
 				}
 
 								
@@ -601,14 +621,14 @@ namespace AsanaNet
 				Functions.Add(Function.RemoveTagFromTask, new AsanaFunction("/tasks/{0:ID}/removeTag", "POST"));
 				Functions.Add(Function.CreateWorkspaceProject, new AsanaFunction("/projects", "POST"));
 				Functions.Add(Function.CreateWorkspaceTag, new AsanaFunction("/tags", "POST"));
+				Functions.Add(Function.DuplicateProject, new AsanaFunction("/projects/{0}/duplicate", "POST"));
 				Functions.Add(Function.UpdateTask, new AsanaFunction("/tasks/{0:ID}", "PUT"));
 				Functions.Add(Function.UpdateTag, new AsanaFunction("/tags/{0:ID}", "PUT"));
 				Functions.Add(Function.UpdateProject, new AsanaFunction("/projects/{0:ID}", "PUT"));
 				Functions.Add(Function.UpdateWorkspace, new AsanaFunction("/workspaces/{0:ID}", "PUT"));
 				Functions.Add(Function.DeleteTask, new AsanaFunction("/tasks/{0:ID}", "DELETE"));
 				Functions.Add(Function.DeleteProject, new AsanaFunction("/projects/{0:ID}", "DELETE"));
-				Functions.Add(Function.DuplicateProject, new AsanaFunction("/projects/{0}/duplicate", "POST"));
-
+		
 
 				Associations.Add(typeof(AsanaWorkspace), new AsanaFunctionAssociation(null, GetFunction(Function.UpdateWorkspace), null));
 				Associations.Add(typeof(AsanaTask), new AsanaFunctionAssociation(GetFunction(Function.CreateWorkspaceTask), GetFunction(Function.UpdateTask), GetFunction(Function.DeleteTask)));
